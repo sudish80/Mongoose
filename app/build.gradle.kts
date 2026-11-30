@@ -14,7 +14,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "dev.ollamobile"
+        applicationId = "dev.mongoose"
         minSdk = 28
         targetSdk = 36
         versionCode = 1

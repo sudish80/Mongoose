@@ -20,7 +20,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ollama-mobile"
+rootProject.name = "mongoose"
 
 include(":app")
 
