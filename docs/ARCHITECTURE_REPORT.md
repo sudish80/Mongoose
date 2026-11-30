@@ -117,6 +117,9 @@ Rules:
 
 - Milestone 1 (native inference): implemented — engine (JNI + C++), typed
   errors, streaming pipeline, cancellation, instrumented tests, debug screen.
+  The C++ sources (`core/engine/src/main/cpp`) have been syntax-verified
+  against the pinned llama.cpp headers; full object/link builds happen in CI
+  (no local Android/NDK toolchain in the authoring environment).
 - Milestones 2–8: scheduled. The Gradle multi-module skeleton, Room schema,
   model store/downloader/importer, monitor, API server (Ollama + OpenAI
   routes), CI and phone workflow are all in place; the remaining work is
