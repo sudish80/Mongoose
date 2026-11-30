@@ -171,3 +171,27 @@ jobs:
         with:
           files: app/build/outputs/apk/release/app-release.apk
           generate_release_notes: true
+
+  # Publishes the debug APK as a public "nightly" release asset on every main
+  # commit. The asset URL is unauthenticated and can be downloaded anywhere:
+  #   https://github.com/sudish80/Mongoose/releases/download/nightly/app-debug.apk
+  publish-nightly:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4 # pin to exact SHA for stricter supply-chain control
+        with:
+          name: app-debug
+          path: apk
+      - name: Create / update nightly release with APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete nightly --yes --cleanup-tag || true
+          gh release create nightly apk/app-debug.apk \
+            --title "Mongoose nightly" \
+            --notes "Auto-built from main by GitHub Actions." \
+            --latest=false
