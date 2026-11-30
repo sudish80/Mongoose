@@ -36,11 +36,22 @@ jobs:
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
 
-      - name: Set up Android SDK (accept licenses, install pinned components)
+      - name: Set up Android SDK (accept licenses, install components)
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
-          sdkmanager --install "ndk;${{ env.NDK_VERSION }}" "cmake;${{ env.CMAKE_VERSION }}"
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMGR="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMGR" ] || SDKMGR="$(command -v sdkmanager || true)"
+          if [ -z "${SDKMGR:-}" ]; then
+            echo "sdkmanager not found; ANDROID_HOME=${ANDROID_HOME:-unset}"
+            ls "$SDK_ROOT" 2>/dev/null || echo "no SDK dir at $SDK_ROOT"
+            exit 1
+          fi
+          echo "Using sdkmanager: $SDKMGR"
+          echo "sdkmanager version: $("$SDKMGR" --version | head -1)"
+          yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
+          "$SDKMGR" --install "platforms;android-36" "build-tools;36.0.0"
+          "$SDKMGR" --install "ndk;${{ env.NDK_VERSION }}" "cmake;${{ env.CMAKE_VERSION }}"
 
       - name: ccache (native build cache)
         uses: actions/cache@v4 # pin to exact SHA for stricter supply-chain control
@@ -80,9 +91,19 @@ jobs:
           gradle-version: ${{ env.GRADLE_VERSION }}
       - name: Set up Android SDK (accept licenses, install components)
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager --install "ndk;${{ env.NDK_VERSION }}" "cmake;${{ env.CMAKE_VERSION }}"
-          sdkmanager --install "emulator" "platform-tools" "platforms;android-35" "system-images;android-35;google_apis;x86_64"
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMGR="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMGR" ] || SDKMGR="$(command -v sdkmanager || true)"
+          if [ -z "${SDKMGR:-}" ]; then
+            echo "sdkmanager not found; ANDROID_HOME=${ANDROID_HOME:-unset}"
+            ls "$SDK_ROOT" 2>/dev/null || echo "no SDK dir at $SDK_ROOT"
+            exit 1
+          fi
+          echo "Using sdkmanager: $SDKMGR"
+          yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
+          "$SDKMGR" --install "ndk;${{ env.NDK_VERSION }}" "cmake;${{ env.CMAKE_VERSION }}"
+          "$SDKMGR" --install "emulator" "platform-tools" "platforms;android-35" "system-images;android-35;google_apis;x86_64"
       - name: Enable x86_64 ABI for emulator build
         run: echo "abiIncludeX86_64=true" >> gradle.properties
       - name: Run instrumented engine tests (x86_64 emulator)
@@ -115,11 +136,22 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4 # pin to exact SHA for stricter supply-chain control
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
-      - name: Set up Android SDK (accept licenses, install pinned components)
+      - name: Set up Android SDK (accept licenses, install components)
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
-          sdkmanager --install "ndk;${{ env.NDK_VERSION }}" "cmake;${{ env.CMAKE_VERSION }}"
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMGR="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMGR" ] || SDKMGR="$(command -v sdkmanager || true)"
+          if [ -z "${SDKMGR:-}" ]; then
+            echo "sdkmanager not found; ANDROID_HOME=${ANDROID_HOME:-unset}"
+            ls "$SDK_ROOT" 2>/dev/null || echo "no SDK dir at $SDK_ROOT"
+            exit 1
+          fi
+          echo "Using sdkmanager: $SDKMGR"
+          echo "sdkmanager version: $("$SDKMGR" --version | head -1)"
+          yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
+          "$SDKMGR" --install "platforms;android-36" "build-tools;36.0.0"
+          "$SDKMGR" --install "ndk;${{ env.NDK_VERSION }}" "cmake;${{ env.CMAKE_VERSION }}"
       - name: Build signed release APK
         run: gradle assembleRelease --stacktrace
         env:
