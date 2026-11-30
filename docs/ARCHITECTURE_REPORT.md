@@ -1,4 +1,4 @@
-# Ollama Mobile — Architecture Report
+# Mongoose — Architecture Report
 
 Status: **Phase A (Milestones 1–5) in progress — Milestone 1 implemented.**
 
@@ -67,7 +67,7 @@ Rules:
 
 ## 3. Reuse / adapt / replace
 
-| Component | Ollama | Ollama Mobile |
+| Component | Ollama | Mongoose |
 |---|---|---|
 | Inference process | llama.cpp `llama-server` subprocess | **llama.cpp in-process through JNI** (one native library, `engine_jni`) |
 | Server | Go net/http | **Ktor (CIO engine)** inside the app process |

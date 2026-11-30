@@ -1,12 +1,17 @@
-# Ollama Mobile
+# Mongoose
 
-A native Android local-LLM runtime inspired by [Ollama](https://github.com/ollama/ollama)
-(MIT). Inference runs **on the phone**: llama.cpp is compiled for arm64 and
-embedded via JNI into an Android app. The app also serves an
-Ollama-compatible HTTP API (and an OpenAI-compatible one) on localhost.
+<p align="center">
+  <img src="docs/assets/mongoose-logo.png" alt="Mongoose logo" width="160" height="160">
+</p>
+
+**Mongoose** is a native Android local-LLM runtime inspired by
+[Ollama](https://github.com/ollama/ollama) (MIT). Inference runs **on the
+phone**: llama.cpp is compiled for arm64 and embedded via JNI into an Android
+app. The app also serves an Ollama-compatible HTTP API (and an
+OpenAI-compatible one) on localhost.
 
 **License:** MIT-style for our code; see `THIRD_PARTY_NOTICES.md` for Ollama
-and llama.cpp notices (also visible in-app: Debug → Licenses).
+and llama.cpp notices (also visible in-app: Settings → Licenses).
 
 ---
 
@@ -15,8 +20,8 @@ and llama.cpp notices (also visible in-app: Debug → Licenses).
 - **Milestone 1 (native inference)** is implemented: GGUF load/unload,
   tokenization, chat templates (GGUF/ChatML), streaming generation into a
   `Flow`, stop/cancel, context/threads/batch, sampling options, mmap, native
-  cleanup, typed errors. Instrumented tests + a minimal debug screen are
-  included.
+  cleanup, typed errors. Instrumented tests + a full Jetpack Compose UI
+  (Chat / Models / Runtime / Server / Settings, dark theme) are included.
 - Milestones 2–8 are scaffolded (modules, Room schema, model store/downloader/
   importer, monitor, API server with Ollama + OpenAI routes, CI, smoke
   scripts). The API routes are implemented and unit-tested with a fake
@@ -28,14 +33,14 @@ and llama.cpp notices (also visible in-app: Debug → Licenses).
 ## Repository layout
 
 ```
-app/              Compose UI (debug screen, licenses) — talks only to RuntimeController
+app/              Compose UI (dark Material 3) — talks only to RuntimeController
 core/engine/      InferenceEngine interface + llama.cpp JNI bridge (C++17, CMake)
 core/runtime/     RuntimeController: scheduler, keep-alive, eviction, single-flight load
 core/models/      catalog, GGUF parser, downloader (Range/resume/sha256), importer, store
 core/api/         Ktor server: Ollama + OpenAI routes (NDJSON/SSE)
 core/db/          Room schema (models, conversations, messages, downloads, settings)
 core/monitor/     real memory/storage/thermal/tokens-per-second metrics
-docs/             ARCHITECTURE_REPORT.md, DECISIONS.md
+docs/             ARCHITECTURE_REPORT.md, DECISIONS.md, assets/
 scripts/          smoke_test.sh / .ps1 (API smoke tests via adb forward)
 .github/workflows/ CI: unit tests, assembleDebug, optional emulator, signed release
 ```
@@ -98,22 +103,22 @@ Enable only if every target device supports them:
    ```
 2. **Watch native crashes / OOM kills**:
    ```bash
-   adb logcat -v time | grep -Ei "ollamobile|DEBUG|lowmemorykiller|libc|FATAL"
+   adb logcat -v time | grep -Ei "mongoose|ollamobile|DEBUG|lowmemorykiller|libc|FATAL"
    ```
 3. **Push a test model** (start with a ~0.5B Q4, e.g. Qwen2.5 0.5B
    Q4_K_M, ~400 MB):
    ```bash
    adb push qwen2.5-0.5b-instruct-q4_k_m.gguf /sdcard/Download/
    ```
-   Then in the app: **Debug → Import /sdcard/Download/test-model.gguf**
-   (or use the SAF picker), wait for the copy, then load and generate.
+   Then in the app: **Models → Import GGUF** (SAF picker) or
+   **Chat → model chip** to select it; load and generate.
 4. **API smoke test from the PC** (no LAN mode needed):
    ```bash
    adb forward tcp:11434 tcp:11434
    curl http://localhost:11434/api/version
    ```
-   Start the server from Debug → "Start server" first. Then run the full
-   smoke suite:
+   Start the server from the **Server** tab first. Then run the full smoke
+   suite:
    ```bash
    bash scripts/smoke_test.sh          # or scripts/smoke_test.ps1 on Windows
    ```
@@ -146,7 +151,7 @@ Notes:
 
 ## Security
 
-- API binds to `127.0.0.1` by default; LAN mode is opt-in (Milestone 7) and
+- API binds to `127.0.0.1` by default; LAN mode is opt-in (Server tab) and
   requires a generated bearer token.
 - No secrets in logs; bodies are capped at 16 MiB; all request bodies are
   validated.
