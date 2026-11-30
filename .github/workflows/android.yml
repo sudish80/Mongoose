@@ -26,7 +26,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4 # pin to exact SHA for stricter supply-chain control
+        uses: actions/setup-java@v5 # pin to exact SHA for stricter supply-chain control
         with:
           distribution: temurin
           java-version: "17"
@@ -36,11 +36,9 @@ jobs:
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3 # pin to exact SHA for stricter supply-chain control
-
-      - name: Install pinned NDK and CMake
+      - name: Set up Android SDK (accept licenses, install pinned components)
         run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
           sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
           sdkmanager --install "ndk;${{ env.NDK_VERSION }}" "cmake;${{ env.CMAKE_VERSION }}"
 
@@ -73,16 +71,16 @@ jobs:
       - uses: actions/checkout@v4 # pin to exact SHA for stricter supply-chain control
         with:
           submodules: true  # llama.cpp has nested submodules not needed (Kompute disabled)
-      - uses: actions/setup-java@v4 # pin to exact SHA for stricter supply-chain control
+      - uses: actions/setup-java@v5 # pin to exact SHA for stricter supply-chain control
         with:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4 # pin to exact SHA for stricter supply-chain control
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
-      - uses: android-actions/setup-android@v3 # pin to exact SHA for stricter supply-chain control
-      - name: Install NDK/CMake/emulator image
+      - name: Set up Android SDK (accept licenses, install components)
         run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
           sdkmanager --install "ndk;${{ env.NDK_VERSION }}" "cmake;${{ env.CMAKE_VERSION }}"
           sdkmanager --install "emulator" "platform-tools" "platforms;android-35" "system-images;android-35;google_apis;x86_64"
       - name: Enable x86_64 ABI for emulator build
@@ -110,16 +108,16 @@ jobs:
         with:
           submodules: true  # llama.cpp has nested submodules not needed (Kompute disabled)
           fetch-depth: 0
-      - uses: actions/setup-java@v4 # pin to exact SHA for stricter supply-chain control
+      - uses: actions/setup-java@v5 # pin to exact SHA for stricter supply-chain control
         with:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4 # pin to exact SHA for stricter supply-chain control
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
-      - uses: android-actions/setup-android@v3 # pin to exact SHA for stricter supply-chain control
-      - name: Install pinned NDK and CMake
+      - name: Set up Android SDK (accept licenses, install pinned components)
         run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
           sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
           sdkmanager --install "ndk;${{ env.NDK_VERSION }}" "cmake;${{ env.CMAKE_VERSION }}"
       - name: Build signed release APK
