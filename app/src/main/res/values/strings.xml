@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ollama Mobile</string>
+    <string name="debug_screen">Debug</string>
+    <string name="licenses_screen">Licenses</string>
+</resources>
