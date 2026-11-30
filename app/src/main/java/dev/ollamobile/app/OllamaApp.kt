@@ -38,6 +38,9 @@ class OllamaApp : Application() {
     lateinit var engine: NativeEngine
         private set
 
+    lateinit var chatRepository: dev.ollamobile.core.runtime.ChatRepository
+        private set
+
     lateinit var runtime: RuntimeController
         private set
 
@@ -54,6 +57,7 @@ class OllamaApp : Application() {
         importer = ModelImporter(this, models)
         monitor = RuntimeMonitor(this)
         engine = NativeEngine()
+        chatRepository = dev.ollamobile.core.runtime.ChatRepository(database)
         runtime = RuntimeController(engine, models, database, settings, monitor, appScope)
         apiServer = ApiServer(runtime)
         initialize()

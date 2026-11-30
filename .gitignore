@@ -11,6 +11,5 @@ captures/
 *.keystore
 *.apk.idsig
 *.hprof
-core/
 ~/.ccache
 *.part
